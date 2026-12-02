@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://lillylooks.co.uk/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -276,5 +276,17 @@
       <image:loc>https://lillylooks.co.uk/images/Romantic%20Bear%20Peel-Off%20Lip%20Tattoo.jpeg</image:loc>
       <image:title>Romantic Bear Peel-Off Lip Tattoo</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://lillylooks.co.uk/faq.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lillylooks.co.uk/about.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

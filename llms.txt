@@ -1,9 +1,16 @@
 # LillyLooks
 
-LillyLooks is a UK beauty showcase website presenting a curated edit of TikTok-viral skincare, makeup and beauty essentials. This website does not sell products directly: it is a showcase, and all purchases are completed securely through TikTok Shop.
+> LillyLooks is a UK online beauty showcase based in Blackburn, Lancashire, curating TikTok-viral skincare, makeup and beauty essentials. This website is a showcase — all purchases are completed securely on TikTok Shop (@infolillylooks).
 
-Shop on TikTok: https://www.tiktok.com/@infolillylooks
+LillyLooks — TikTok Viral Beauty Shop, UK. Based in Blackburn, Lancashire.
+Postal and returns address: Lilly Looks, 27 Whittaker Street, Blackburn, Lancashire, BB2 1HG.
 Contact: infolillylooks@gmail.com
+Shop on TikTok: https://www.tiktok.com/@infolillylooks
+
+## About & Help
+
+- About LillyLooks: https://lillylooks.co.uk/about.html
+- Frequently Asked Questions: https://lillylooks.co.uk/faq.html
 
 ## Categories
 

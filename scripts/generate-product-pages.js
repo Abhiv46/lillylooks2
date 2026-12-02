@@ -216,11 +216,11 @@ ${jsonLd}
         <div class="announce-track">
             <span>✦ Free UK shipping on select orders</span>
             <span>✦ New viral drops added weekly</span>
-            <span>✦ 50,000+ happy faces across the UK</span>
+            <span>✦ TikTok-viral beauty, shipped across the UK</span>
             <span>✦ Shop securely via TikTok Shop</span>
             <span>✦ Free UK shipping on select orders</span>
             <span>✦ New viral drops added weekly</span>
-            <span>✦ 50,000+ happy faces across the UK</span>
+            <span>✦ TikTok-viral beauty, shipped across the UK</span>
             <span>✦ Shop securely via TikTok Shop</span>
         </div>
     </div>
@@ -238,6 +238,7 @@ ${jsonLd}
                 <li><a href="../index.html#trust">Why Us</a></li>
                 <li><a href="../index.html#about">Our Story</a></li>
                 <li><a href="../index.html#contact">Contact</a></li>
+                <li><a href="../faq.html">FAQ</a></li>
             </ul>
 
             <a href="${TIKTOK_SHOP_URL}" class="tiktok-btn-nav" target="_blank" rel="noopener">
@@ -308,6 +309,8 @@ ${jsonLd}
                 <a href="../category/lips.html">Lips</a>
                 <a href="../category/tools.html">Tools &amp; Brushes</a>
                 <a href="../guides.html">Guides</a>
+                <a href="../faq.html">FAQ</a>
+                <a href="../about.html">About Us</a>
             </div>
         </div>
         <div class="footer-bottom container">
@@ -413,11 +416,11 @@ ${jsonLd}
         <div class="announce-track">
             <span>✦ Free UK shipping on select orders</span>
             <span>✦ New viral drops added weekly</span>
-            <span>✦ 50,000+ happy faces across the UK</span>
+            <span>✦ TikTok-viral beauty, shipped across the UK</span>
             <span>✦ Shop securely via TikTok Shop</span>
             <span>✦ Free UK shipping on select orders</span>
             <span>✦ New viral drops added weekly</span>
-            <span>✦ 50,000+ happy faces across the UK</span>
+            <span>✦ TikTok-viral beauty, shipped across the UK</span>
             <span>✦ Shop securely via TikTok Shop</span>
         </div>
     </div>
@@ -435,6 +438,7 @@ ${jsonLd}
                 <li><a href="../index.html#trust">Why Us</a></li>
                 <li><a href="../index.html#about">Our Story</a></li>
                 <li><a href="../index.html#contact">Contact</a></li>
+                <li><a href="../faq.html">FAQ</a></li>
             </ul>
 
             <a href="${TIKTOK_SHOP_URL}" class="tiktok-btn-nav" target="_blank" rel="noopener">
@@ -481,6 +485,8 @@ ${jsonLd}
                 <a href="../category/lips.html">Lips</a>
                 <a href="../category/tools.html">Tools &amp; Brushes</a>
                 <a href="../guides.html">Guides</a>
+                <a href="../faq.html">FAQ</a>
+                <a href="../about.html">About Us</a>
             </div>
         </div>
         <div class="footer-bottom container">
