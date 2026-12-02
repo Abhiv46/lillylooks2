@@ -9,8 +9,8 @@
   --espresso: #211A15;
   --espresso-soft: #3A312A;
   --taupe: #7A6A5F;
-  --gold: #B08D57;
-  --gold-deep: #96754A;
+  --gold: #7A5A33;
+  --gold-deep: #7A5A33;
   --blush: #F1E4D8;
   --blush-deep: #E7DACB;
   --line: #E7DACB;
@@ -60,6 +60,30 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   outline: 2px solid var(--gold);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Skip link — hidden until keyboard focus */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.7rem 1.1rem;
+  background: var(--espresso);
+  color: var(--white);
+  font-weight: 500;
+  border-radius: 8px;
+  z-index: 1000;
 }
 
 .container {
@@ -383,7 +407,7 @@ h1, h2, h3, h4 {
   margin-bottom: 1.4rem;
 }
 .qr-card-header i { color: var(--gold); font-size: 1.1rem; }
-.qr-card-header h3 { font-size: 1.15rem; font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; }
+.qr-card-header h2 { font-size: 1.15rem; font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; }
 .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
 .qr-item { text-align: center; }
 .qr-code-image {
@@ -476,7 +500,7 @@ h1, h2, h3, h4 {
   border-radius: 50%;
   margin-bottom: 1.1rem;
 }
-.trust-item h4 { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; font-size: 1.02rem; margin-bottom: 0.4rem; }
+.trust-item h3 { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; font-size: 1.02rem; margin-bottom: 0.4rem; }
 .trust-item p { font-size: 0.88rem; color: var(--taupe); line-height: 1.55; }
 
 /* ============================================
@@ -753,7 +777,7 @@ h1, h2, h3, h4 {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.contact-item h4 { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; font-size: 0.94rem; margin-bottom: 0.2rem; }
+.contact-item h3 { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; font-size: 0.94rem; margin-bottom: 0.2rem; }
 .contact-item a { color: var(--taupe); font-size: 0.92rem; transition: color 0.35s var(--ease); }
 .contact-item a:hover { color: var(--gold-deep); }
 
@@ -763,7 +787,7 @@ h1, h2, h3, h4 {
   padding: 2.2rem;
 }
 .legal-links h3 { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.04em; font-size: 1.05rem; margin-bottom: 0.5rem; }
-.legal-intro { font-size: 0.86rem; font-weight: 300; color: var(--taupe); margin-bottom: 1.2rem; }
+.legal-intro { font-size: 0.86rem; font-weight: 300; color: #6B5B4F; margin-bottom: 1.2rem; }
 .legal-link {
   display: flex;
   align-items: center;

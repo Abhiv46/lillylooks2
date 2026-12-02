@@ -88,7 +88,7 @@ function extraHTML(product) {
       ${product.howto.map((step, i) => `
       <div class="trust-item">
         <i class="fas fa-${i + 1}"></i>
-        <h4>Step ${i + 1}</h4>
+        <h3>Step ${i + 1}</h3>
         <p>${esc(step)}</p>
       </div>`).join('')}
     </div>`;
@@ -103,7 +103,7 @@ function extraHTML(product) {
       ${product.faq.map(item => `
       <div class="trust-item">
         <i class="fas fa-circle-question"></i>
-        <h4>${esc(item.q)}</h4>
+        <h3>${esc(item.q)}</h3>
         <p>${esc(item.a)}</p>
       </div>`).join('')}
     </div>`;
@@ -205,6 +205,7 @@ ${jsonLd}
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
 
     <!-- Pre-loader -->
     <div id="preloader" aria-hidden="true">
@@ -251,6 +252,8 @@ ${jsonLd}
         </div>
     </nav>
 
+    <main id="main">
+
     <!-- Product detail (server-rendered) -->
     <section class="product-detail">
         <div class="container">
@@ -287,6 +290,8 @@ ${jsonLd}
             </div>
         </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer>
@@ -403,6 +408,7 @@ ${jsonLd}
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../style.css">
+    <a class="skip-link" href="#main">Skip to main content</a>
 </head>
 <body>
 
@@ -449,6 +455,8 @@ ${jsonLd}
                 <span></span><span></span><span></span>
             </button>
         </div>
+
+    <main id="main">
     </nav>
 
     <!-- Category (server-rendered) -->
@@ -463,6 +471,8 @@ ${jsonLd}
             </div>
         </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer>
