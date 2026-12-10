@@ -39,8 +39,9 @@ function productCardHTML(p, i) {
       <div class="product-info">
         <h3>${p.name}</h3>
         <p class="product-desc">${p.desc}</p>
-        ${p.price ? `<span class="product-price">${p.price}</span>` : ''}
-        <span class="tiktok-badge"><i class="fab fa-tiktok"></i> Buy on TikTok</span>
+        ${p.available === false ? `<span class="product-unavailable">Currently unavailable</span>` : (p.price ? `<span class="product-price">${p.price}</span>` : '')}
+        ${p.proof ? `<span class="product-proof"><i class="fab fa-tiktok"></i> ${p.proof}</span>` : ''}
+        <span class="tiktok-badge"><i class="fab fa-tiktok"></i> ${p.available === false ? 'View product' : 'Buy on TikTok'}</span>
       </div>
     </a>`;
 }
@@ -113,10 +114,12 @@ function renderProductDetail() {
         <p class="section-eyebrow">The Edit</p>
         <h1>${product.name}</h1>
         <p class="detail-desc">${product.desc}</p>
-        ${product.price ? `<span class="detail-price">${product.price}</span>` : ''}
-        <a href="${TIKTOK_SHOP_URL}" class="btn-primary btn-large" target="_blank" rel="noopener">
+        ${product.available === false ? '' : (product.price ? `<span class="detail-price">${product.price}</span>` : '')}
+        ${product.available === false
+          ? `<p class="detail-note"><i class="fas fa-circle-info"></i> Currently out of stock on TikTok Shop.</p>`
+          : `<a href="${TIKTOK_SHOP_URL}" class="btn-primary btn-large" target="_blank" rel="noopener">
           <i class="fab fa-tiktok"></i> Buy on TikTok Shop
-        </a>
+        </a>`}
         <p class="detail-note"><i class="fas fa-shield-heart"></i> This site is a showcase &mdash; checkout happens securely on TikTok Shop.</p>
       </div>
     </div>

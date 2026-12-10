@@ -1062,3 +1062,104 @@ footer { background: var(--espresso); color: var(--ivory); padding: 80px 0 0; }
   .qr-grid { gap: 0.7rem; }
   .floating-tag { display: none; }
 }
+
+/* ============================================
+   P0 redesign — hero figure, scan strip,
+   video rail, store numbers, card proof
+   ============================================ */
+.hero-figure {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  opacity: 0;
+  animation: fade-up 0.8s var(--ease) 0.5s forwards;
+}
+.hero-img {
+  width: 100%;
+  height: auto;
+}
+.hero-figure-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 1rem 1.3rem 1.2rem;
+}
+.hero-figure-name { font-weight: 600; font-size: 0.95rem; }
+.hero-figure-price { color: var(--gold-deep); font-weight: 600; font-size: 0.95rem; }
+.hero-figure-link {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.hero-figure-link:hover { color: var(--espresso); }
+
+/* Scan-to-shop strip (QR codes demoted from hero) */
+.scan-strip { background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 0; }
+.scan-strip-inner { display: flex; align-items: center; justify-content: center; gap: 1.6rem; flex-wrap: wrap; text-align: center; }
+.scan-strip-inner p { font-size: 0.92rem; color: var(--taupe); }
+.scan-strip-inner p i { color: var(--gold); margin-right: 4px; }
+.scan-qr { display: flex; gap: 0.8rem; }
+.scan-qr img { width: 84px; height: 84px; border: 1px solid var(--line); border-radius: 10px; }
+
+/* Product card proof + unavailable */
+.product-proof {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gold-deep);
+  margin-bottom: 0.55rem;
+}
+.product-proof i { margin-right: 4px; }
+.product-unavailable {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--taupe);
+  margin-bottom: 0.55rem;
+}
+
+/* As seen on TikTok video rail */
+.tiktok-rail { padding: 100px 0; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tiktok-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; justify-items: center; }
+.tiktok-clip { max-width: 325px; width: 100%; }
+.tiktok-clip .tiktok-embed { margin: 0 auto !important; }
+.tiktok-clip figcaption { margin-top: 1rem; text-align: center; }
+.tiktok-clip figcaption strong { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.tiktok-clip figcaption span { font-size: 0.85rem; color: var(--taupe); }
+.tiktok-clip figcaption a { color: var(--gold-deep); font-weight: 600; }
+.tiktok-clip figcaption a:hover { color: var(--espresso); }
+
+/* Our store in numbers */
+.numbers { padding: 100px 0; }
+.numbers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; margin-bottom: 2rem; }
+.number-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.8rem 1.4rem;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(33, 26, 21, 0.04);
+}
+.number-tile strong { display: block; font-family: var(--font-display); font-size: 2.2rem; font-weight: 600; color: var(--espresso); line-height: 1.1; margin-bottom: 0.4rem; }
+.number-tile span { font-size: 0.82rem; color: var(--taupe); line-height: 1.5; }
+.numbers-note { text-align: center; font-size: 0.86rem; font-weight: 300; color: var(--taupe); max-width: 720px; margin: 0 auto; }
+
+@media (max-width: 900px) {
+  .tiktok-grid { grid-template-columns: 1fr; }
+  .numbers-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-figure { max-width: 340px; }
+}
+@media (max-width: 480px) {
+  .hero-figure { max-width: 320px; }
+}
