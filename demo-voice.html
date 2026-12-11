@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilly Looks — AI Voice Assistant Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#fff7fa; color:#222;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:24px 16px; }
+  h1 { font-size:26px; margin:8px 0 2px; }
+  p.sub { color:#666; margin:0 0 24px; text-align:center; }
+  #callBtn { width:170px; height:170px; border-radius:50%; border:none; cursor:pointer;
+             background:#d6336c; color:#fff; font-size:20px; font-weight:700;
+             box-shadow:0 10px 30px rgba(214,51,108,.35); }
+  #callBtn.live { background:#2b8a3e; }
+  #callBtn:disabled { background:#adb5bd; box-shadow:none; }
+  #status { margin:18px 0 6px; font-size:17px; min-height:24px; text-align:center; }
+  #log { width:100%; max-width:560px; margin-top:14px; }
+  .msg { padding:10px 14px; border-radius:14px; margin:8px 0; font-size:16px; line-height:1.45; }
+  .me { background:#e7f5ff; margin-left:40px; }
+  .ai { background:#ffe3ec; margin-right:40px; }
+  .hint { color:#888; font-size:14px; text-align:center; max-width:560px; margin-top:20px; }
+</style>
+</head>
+<body>
+<h1>Lilly Looks</h1>
+<p class="sub">AI Voice Assistant — Demo</p>
+<button id="callBtn">Baat Shuru<br>Karo</button>
+<div id="status">Button dabao, mic ki permission do, phir bolo.</div>
+<div id="log"></div>
+<p class="hint">Try karo: "Eyeshadow palette kitne ka hai?" · "Bundle me kya hai?" ·
+"Delivery kitne din me hogi?" · "Tum kaun ho?"<br>
+Chrome browser me sabse achha chalega.</p>
+
+<script>
+const btn = document.getElementById('callBtn');
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+let live = false, recog = null, speaking = false;
+
+function addMsg(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = (who === 'me' ? 'Aap: ' : 'Assistant: ') + text;
+  logEl.appendChild(d);
+  d.scrollIntoView({behavior:'smooth'});
+}
+
+function brainReply(raw) {
+  const t = raw.toLowerCase();
+  const has = (...ws) => ws.some(w => t.includes(w));
+  if (has('eyeshadow','आईशैडो','palette','पैलेट','रंग'))
+    return '18 Colour Eyeshadow Palette 8.99 pound ka hai. Isme matte aur shimmer dono shades hain. Aur kuch bataun?';
+  if (has('bundle','बंडल','offer','ऑफर','discount','डिस्काउंट','सस्ता'))
+    return 'Abhi teen bundles par offer hai. Flawless Face Bundle 11.89 pound, Glass Skin Bundle 10.87 pound, aur Mature Skin Bundle 11.15 pound.';
+  if (has('lip','लिप','tattoo','टैटू','stain'))
+    return 'Lip Tattoo ek lip stain hai, lagane ke baad rang der tak rehta hai. Ye humari sabse zyada bikne wali cheezon me se ek hai.';
+  if (has('brush','ब्रश'))
+    return 'Makeup brush set soft bristles ke saath aata hai, roz ke makeup ke liye bahut achha hai.';
+  if (has('cream','क्रीम','neck','गर्दन'))
+    return 'Neck cream gardan ki skin ko soft aur tight rakhne me madad karti hai.';
+  if (has('bonnet','बॉनेट','baal','बाल','satin'))
+    return 'Satin bonnet sote waqt baalon ko ulajhne aur tootne se bachata hai.';
+  if (has('nail','नेल','gems','जेम'))
+    return 'Nail gems se aap ghar par hi salon jaisi nail art bana sakti hain.';
+  if (has('delivery','डिलीवरी','kitne din','कितने दिन','kab milega','कब मिलेगा','shipping'))
+    return 'UK me delivery aam taur par 2 se 4 din me ho jati hai.';
+  if (has('order','ऑर्डर','kharid','खरीद','kaise lun','कैसे लूँ','buy'))
+    return 'Order aap TikTok Shop ya eBay par Lilly Looks se kar sakte hain. Wahan saare products aur prices mil jayenge.';
+  if (has('price','प्राइस','kitne ka','कितने का','kitne ki','कितने की','daam','दाम','cost'))
+    return 'Prices product ke hisaab se alag hain. Eyeshadow palette 8.99 pound ka hai, aur bundles 10.87 pound se shuru hain. Aapko kis cheez ka daam janna hai?';
+  if (has('kaun','कौन','insaan','इंसान','robot','रोबोट','ai','एआई','asli'))
+    return 'Main Lilly Looks ki AI assistant hoon, insaan nahi hoon. Main aapke sawalon ke jawab dene ke liye bani hoon.';
+  if (has('namaste','नमस्ते','hello','हैलो','hi ','हाय','salam','सलाम'))
+    return 'Namaste! Bataiye, main aapki kya madad kar sakti hoon?';
+  if (has('dhanyavaad','धन्यवाद','shukriya','शुक्रिया','thank'))
+    return 'Aapka bahut dhanyavaad! Kuch aur chahiye to bataiye.';
+  if (has('bye','बाय','band karo','बंद करो','alvida','अलविदा'))
+    return 'Theek hai, dhanyavaad! Lilly Looks se judne ke liye shukriya. Alvida!';
+  if (has('product','प्रोडक्ट','kya hai','क्या है','kya milta','क्या मिलता','shop','दुकान'))
+    return 'Lilly Looks me beauty products milte hain: eyeshadow palette, lip tattoo, brush set, neck cream, satin bonnet, nail gems aur teen khaas bundles.';
+  return 'Maaf kijiye, ye baat main shop ki team se confirm karke bataungi. Aap product, price, bundle ya delivery ke baare me poochh sakte hain.';
+}
+
+function speak(text, done) {
+  addMsg(text, 'ai');
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'hi-IN';
+  const voices = speechSynthesis.getVoices();
+  const hindi = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi'));
+  if (hindi) u.voice = hindi;
+  u.rate = 0.98;
+  speaking = true;
+  statusEl.textContent = 'Assistant bol rahi hai…';
+  u.onend = u.onerror = () => { speaking = false; if (done) done(); };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function listen() {
+  if (!live || speaking) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    statusEl.textContent = 'Is browser me voice sunna nahi chalta. Chrome me kholo.';
+    return;
+  }
+  recog = new SR();
+  recog.lang = 'hi-IN';
+  recog.interimResults = false;
+  recog.maxAlternatives = 1;
+  statusEl.textContent = 'Sun rahi hoon… bolo.';
+  recog.onresult = (e) => {
+    const said = e.results[0][0].transcript;
+    addMsg(said, 'me');
+    speak(brainReply(said), listen);
+  };
+  recog.onerror = (e) => {
+    if (!live) return;
+    if (e.error === 'not-allowed') {
+      statusEl.textContent = 'Mic ki permission nahi mili. Browser settings me mic allow karo.';
+      stopCall();
+    } else {
+      setTimeout(listen, 600);
+    }
+  };
+  recog.onend = () => { if (live && !speaking) setTimeout(listen, 400); };
+  try { recog.start(); } catch (e) { setTimeout(listen, 600); }
+}
+
+function startCall() {
+  live = true;
+  btn.classList.add('live');
+  btn.innerHTML = 'Call<br>Band Karo';
+  speak('Namaste! Lilly Looks me aapka swagat hai. Main aapki AI assistant hoon. Bataiye, main aapki kya madad kar sakti hoon?', listen);
+}
+
+function stopCall() {
+  live = false;
+  speechSynthesis.cancel();
+  if (recog) { try { recog.stop(); } catch (e) {} }
+  btn.classList.remove('live');
+  btn.innerHTML = 'Baat Shuru<br>Karo';
+  statusEl.textContent = 'Call band ho gayi. Dobara baat karne ke liye button dabao.';
+}
+
+btn.addEventListener('click', () => live ? stopCall() : startCall());
+if (window.speechSynthesis) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
