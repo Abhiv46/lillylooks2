@@ -73,6 +73,37 @@
   .shopBtn { margin-top:10px; background:linear-gradient(180deg,#262626,#000); color:#fff; border:none; cursor:pointer;
     font-weight:900; font-size:16px; padding:11px 28px; border-radius:999px; box-shadow:0 5px 0 #444; }
   .shopBtn:active { transform:translateY(3px); box-shadow:0 2px 0 #444; }
+  /* v2 zero-menu start: track + Lilly visible behind a light title layer */
+  #titleScr { background:linear-gradient(180deg, rgba(60,5,40,.62), rgba(60,5,40,0) 46%, rgba(60,5,40,.55));
+    justify-content:flex-start; padding-top:4vh; pointer-events:none; overflow-y:auto; }
+  #titleScr button, #titleScr .productCard, #titleScr .prizeBox { pointer-events:auto; }
+  #titleScr .how { display:none; }
+  #titleScr .productCard { transform:scale(.88); margin-top:2px; }
+  .btn.green { background:linear-gradient(180deg,#4be38a,#16a34a); box-shadow:0 7px 0 #0b6e31, 0 14px 28px rgba(0,0,0,.45); }
+  .btn.green:active { box-shadow:0 2px 0 #0b6e31; }
+  #playBtn { font-size:clamp(28px,7vw,40px); padding:18px 74px; animation:pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  #nextBtn { font-size:clamp(26px,6.5vw,38px); padding:18px 64px; }
+  .rowBtns { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  #levelPath { margin-top:12px; font-weight:900; font-size:15px; color:#fff;
+    background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.45); border-radius:999px; padding:7px 16px; }
+  .barWrap { width:min(420px,86vw); margin:10px auto 0; text-align:left; font-weight:800; font-size:14px; color:#ffe3f1; }
+  .barOuter { height:16px; background:rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.55); border-radius:999px; overflow:hidden; margin-top:4px; }
+  .barFill { height:100%; background:linear-gradient(90deg,#ff5e9c,#ffd93d); border-radius:999px; transition:width .6s; }
+  .barFill.green { background:linear-gradient(90deg,#3ddc84,#b6ff5e); }
+  #upgradeRow { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px; max-width:640px; }
+  .upCard { width:172px; background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,227,241,.97)); color:#6d1039;
+    border:none; border-radius:18px; padding:12px 10px; cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 0 #b03070, 0 12px 24px rgba(0,0,0,.35); }
+  .upCard:active { transform:translateY(3px); box-shadow:0 3px 0 #b03070; }
+  .upCard.cant { opacity:.55; }
+  .upCard .upEmoji { font-size:32px; }
+  .upCard .upName { font-weight:900; font-size:16px; }
+  .upCard .upDesc { font-size:12.5px; color:#8a4a68; min-height:32px; }
+  .upCard .upPrice { font-weight:900; color:#b8860b; font-size:16px; margin-top:4px; }
+  .upCard .upLvl { font-size:12px; font-weight:900; color:#d81b60; }
+  #endScr { overflow-y:auto; justify-content:flex-start; padding-top:3vh; }
+  .lvl.boss { background:linear-gradient(180deg,#b388ff,#6a1b9a); box-shadow:0 4px 0 #3d0a5e; font-size:15px; }
 </style>
 </head>
 <body>
@@ -93,9 +124,10 @@
       <button class="diffBtn" data-diff="hard">💀 Hard</button>
     </div>
     <div id="modeLabel">Mode: 🔥 NORMAL</div>
-    <button class="btn" id="playBtn">▶ Play</button>
-    <button class="btn alt" id="levelsBtn">Levels</button>
-    <button class="btn alt" id="prizesBtn">🎁 Prizes</button>
+    <div id="levelPath"></div>
+    <button class="btn green" id="playBtn">▶ Play</button>
+    <div class="rowBtns"><button class="btn alt" id="levelsBtn">Levels</button>
+    <button class="btn alt" id="prizesBtn">🎁 Prizes</button></div>
     <div class="how">
       <b>How to play:</b> drag / swipe (or ← → keys) to steer your crowd.
       Run through <b>+10</b> and <b>×2</b> gates to grow, avoid <b>−</b> and <b>÷</b> gates,
@@ -121,11 +153,15 @@
     <div class="big" id="endTitle">Level Complete!</div>
     <div class="stats" id="endStats"></div>
     <div id="endPrize"></div>
+    <div id="endProgress"></div>
+    <div id="upgradeRow"></div>
     <div id="endProduct"></div>
-    <button class="btn alt" id="shareBtn">📣 Share my score</button>
-    <button class="btn" id="nextBtn">Next ▶</button>
-    <button class="btn alt" id="retryBtn">↻ Replay</button>
-    <button class="btn alt" id="menuBtn">Menu</button>
+    <button class="btn green" id="nextBtn">NEXT LEVEL ▶</button>
+    <div class="rowBtns">
+      <button class="btn alt" id="retryBtn">↻ Replay</button>
+      <button class="btn alt" id="shareBtn">📣 Share</button>
+      <button class="btn alt" id="menuBtn">Menu</button>
+    </div>
   </div>
 
   <div class="overlay hidden" id="prizeScr">
@@ -167,12 +203,21 @@ let unlocked = store.get('unlocked', 1);          // highest level available (1.
 let totalCoins = store.get('coins', 0);
 let muted = store.get('muted', false);
 let difficulty = store.get('difficulty', 'normal');
+let upgrades = store.get('upgrades', { start: 0, income: 0, power: 0 });
+let outfit = store.get('outfit', { idx: 0, pct: 0 });
+const OUTFITS = ['Pink Party Dress', 'Golden Glam Gown', 'Teal Boutique Look', 'Red Carpet Queen'];
+const UPGRADES = [
+  { id: 'start',  emoji: '👧', name: 'Start Girls',  desc: '+3 girls at the start of every level', base: 30 },
+  { id: 'income', emoji: '💄', name: 'Coin Income',  desc: 'Lipstick coins worth +1× more',        base: 40 },
+  { id: 'power',  emoji: '💪', name: 'Girl Power',   desc: 'Rival crowds & boss cost 20% fewer girls', base: 50 }
+];
+const upPrice = u => Math.round(u.base * Math.pow(1.9, upgrades[u.id]));
 const DIFFS = {
   easy:   { label:'Easy',   speed:0.86, obs:0.70, bad:-0.12, dmg:0.70, bothBadFrom:8, bothBadP:0.10,
             slideFrom:99, enemy:0.70, bridgeW:1.18, hammerFrom:99, scoreMult:1 },
   normal: { label:'Normal', speed:1.06, obs:1.15, bad: 0.05, dmg:1.15, bothBadFrom:4, bothBadP:0.20,
             slideFrom:6,  enemy:1.00, bridgeW:1.00, hammerFrom:5,  scoreMult:1.5 },
-  hard:   { label:'Hard',   speed:1.24, obs:1.45, bad: 0.15, dmg:1.50, bothBadFrom:2, bothBadP:0.30,
+  hard:   { label:'Hard',   speed:1.24, obs:1.45, bad: 0.12, dmg:1.50, bothBadFrom:2, bothBadP:0.22,
             slideFrom:3,  enemy:1.35, bridgeW:0.80, hammerFrom:3,  scoreMult:2 }
 };
 if (!DIFFS[difficulty]) difficulty = 'normal';
@@ -223,7 +268,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* Each level: length (track units), start crowd, speed, gate count,
    obstacle density, and how nasty the bad gates get. */
 const LEVELS = [
-  { len: 240, start: 10, speed: 15, gates: 6,  obs: 3,  bad: 0.25 },
+  { len: 240, start: 1,  speed: 14, gates: 6,  obs: 0,  bad: 0.00 },
   { len: 270, start: 10, speed: 16, gates: 7,  obs: 4,  bad: 0.30 },
   { len: 300, start: 12, speed: 17, gates: 8,  obs: 5,  bad: 0.35 },
   { len: 330, start: 12, speed: 18, gates: 9,  obs: 6,  bad: 0.40 },
@@ -278,7 +323,7 @@ function buildLevel(level, endless) {
                 speed: base.speed * D.speed, bad: clamp(base.bad + D.bad, 0.05, 0.92) };
   const rng = mulberry32(endless ? (Date.now() % 100000) : level * 7919 + 13);
   G.entities = []; G.particles = []; G.floaters = [];
-  G.crowd = cfg.start; G.coins = 0; G.score = 0;
+  G.crowd = cfg.start + upgrades.start * 3; G.coins = 0; G.score = 0; G.displayCrowd = G.crowd;
   G.x = 0; G.targetX = 0; G.z = 0; G.speed = cfg.speed;
   G.finishZ = endless ? Infinity : cfg.len;
   G.level = level; G.endless = endless; G.cfg = cfg; G.rng = rng;
@@ -301,11 +346,19 @@ function generateAhead() {
     if (z >= G.nextGateZ && (G.endless || G.gatesMade < cfg.gates)) {
       // gate pair: both sides can bite from level 4 on Normal (earlier on Hard)
       const bothBad = lvl >= D.bothBadFrom && rng() < D.bothBadP;
-      const left = gateOp(rng, cfg.bad, false);
-      const right = gateOp(rng, cfg.bad, !bothBad && !opGood(left));
+      let left, right;
+      if (lvl >= 2 && rng() < 0.16) {
+        // maths gate: big +N vs ×N — the right answer depends on crowd size
+        const plus = { op: '+', n: 14 + lvl * 4 + Math.floor(rng() * 12) };
+        const mult = { op: '×', n: (lvl >= 8 && rng() < 0.2) ? 3 : 2 };
+        if (rng() < 0.5) { left = plus; right = mult; } else { left = mult; right = plus; }
+      } else {
+        left = gateOp(rng, cfg.bad, lvl === 1);
+        right = gateOp(rng, cfg.bad, lvl === 1 || (!bothBad && !opGood(left)));
+      }
       const gate = { type: 'gate', z: z, left: left, right: right, done: false };
       if (lvl >= D.slideFrom && rng() < 0.5) {   // sliding divider on later levels
-        gate.slideAmp = 0.26 + rng() * 0.08;
+        gate.slideAmp = 0.20 + rng() * 0.06;
         gate.slideSpeed = 1.5 + lvl * 0.09;
         gate.phase = rng() * Math.PI * 2;
       }
@@ -314,7 +367,11 @@ function generateAhead() {
       G.nextGateZ = z + 32 + rng() * 12;
     } else {
       const roll = rng();
-      if (lvl >= 2 && roll < 0.16) {
+      if (lvl === 1) {
+        const cx = -0.5 + rng();
+        for (let i = 0; i < 5; i++)
+          G.entities.push({ type: 'coin', z: z + i * 3.2, x: cx, done: false });
+      } else if (lvl >= 2 && roll < 0.16) {
         // enemy crowd: outnumber it to crush it for coins, else steer around
         const n = Math.round((6 + lvl * 3.5 + rng() * 10) * D.enemy);
         G.entities.push({ type: 'enemy', z: z, x: rng() < 0.5 ? -0.45 : 0.45, n: n, done: false });
@@ -358,8 +415,13 @@ function generateAhead() {
     }
     G.nextChunkZ = z + advance;
   }
-  if (!G.endless && !G.entities.some(e => e.type === 'finish'))
+  if (!G.endless && !G.entities.some(e => e.type === 'finish')) {
     G.entities.push({ type: 'finish', z: G.finishZ, done: false });
+    if ((G.level === 5 || G.level === 10) && !G.entities.some(e => e.type === 'boss')) {
+      const bn = Math.round((G.level === 5 ? 28 : 48) * diff().enemy);
+      G.entities.push({ type: 'boss', z: G.finishZ - 28, x: 0, n: bn, done: false });
+    }
+  }
 }
 
 /* ---------- crowd member offsets (precomputed spiral) ---------- */
@@ -369,10 +431,11 @@ const MEMBERS = [];
   for (let i = 0; i < 220; i++) {
     const a = i * 2.39996, r = Math.sqrt(i) * 0.16;
     MEMBERS.push({ dx: Math.cos(a) * r + (rng() - .5) * .05, dz: Math.sin(a) * r * 0.75 + (rng() - .5) * .05,
-                   hue: Math.floor(rng() * 360), phase: rng() * Math.PI * 2 });
+                   hue: Math.floor(rng() * 360), phase: rng() * Math.PI * 2, hair: Math.floor(rng() * 6) });
   }
 }
 const PALETTE = ['#ff5e9c', '#ff8ac2', '#e91e63', '#ffb3d1', '#c2185b', '#ff6b81', '#f8bbd0', '#ad1457'];
+const HAIR = ['#2b1608', '#5a3212', '#8a5a1e', '#d9a441', '#b03a2e', '#3a2a4a'];  // brown, chestnut, honey, blonde, auburn, plum
 
 /* ---------- projection ---------- */
 function project(x, z) {
@@ -545,17 +608,18 @@ function endGame(won, bonusMult) {
   G.mode = 'ended';
   const bonus = won ? G.finalCrowd * (bonusMult || 1) * 10 : 0;
   G.score = Math.round((G.coins * 5 + bonus + (G.endless ? Math.floor(G.z / 10) : 0)) * diff().scoreMult);
-  totalCoins += G.coins; store.set('coins', totalCoins);
+  const earnedCoins = G.coins + (won && !G.endless ? 20 + G.level * 5 : 0);
+  totalCoins += earnedCoins; store.set('coins', totalCoins);
   if (won && !G.endless && G.level >= unlocked && unlocked < 11) {
     unlocked = Math.min(11, G.level + 1); store.set('unlocked', unlocked);
   }
-  $('endTitle').textContent = won ? '🎉 Level Complete!' : '💥 Crowd Wiped Out!';
+  $('endTitle').textContent = won ? '🎉 LEVEL COMPLETED!' : '💪 KEEP PUSHING!';
   $('endTitle').style.color = won ? '#3ddc84' : '#ff5e7a';
   $('endStats').innerHTML =
     (G.endless ? 'Distance: <b>' + Math.floor(G.z) + 'm</b><br>' : '') +
     'Crowd at finish: <b>' + G.finalCrowd + '</b>' +
     (won ? ' × ' + (bonusMult || 1) + ' bonus' : '') + '<br>' +
-    'Sparkles: <span class="gold">✨ ' + G.coins + '</span> &nbsp; Total: <span class="gold">✨ ' + totalCoins + '</span><br>' +
+    'Coins earned: <span class="gold">💄 +' + earnedCoins + '</span> &nbsp; Total: <span class="gold">💄 ' + totalCoins + '</span><br>' +
     'Best combo: <b>🔥 ×' + G.bestStreak + '</b> &nbsp; Difficulty: <b>' + diff().label + '</b><br>' +
     'Score: <b>' + G.score + '</b>';
   const freshPrizes = checkPrizeUnlocks(won);
@@ -569,18 +633,57 @@ function endGame(won, bonusMult) {
   document.querySelectorAll('#endPrize [data-copy]').forEach(b =>
     b.onclick = () => copyCode(b.dataset.copy, b));
   if (freshPrizes.length) sfx.great();
+  if (won && !G.endless) { outfit.pct += 25; if (outfit.pct >= 100) { outfit.pct = 0; outfit.idx = (outfit.idx + 1) % OUTFITS.length; } store.set('outfit', outfit); }
+  const nextPrize = PRIZES.find(t => !prizeStore[t.id]);
+  const giftPct = nextPrize ? Math.round(clamp(G.level / nextPrize.level, 0, 1) * 100) : 100;
+  $('endProgress').innerHTML =
+    '<div class="barWrap">👗 Outfit: <b>' + OUTFITS[outfit.idx] + '</b> — ' + outfit.pct + '% unlocked' +
+    '<div class="barOuter"><div class="barFill" style="width:' + outfit.pct + '%"></div></div></div>' +
+    '<div class="barWrap">🎁 ' + (nextPrize ? 'Next prize: <b>' + nextPrize.title + '</b> at Level ' + nextPrize.level + (nextPrize.hardOnly ? ' on Hard' : '') : 'All prize codes unlocked!') +
+    '<div class="barOuter"><div class="barFill green" style="width:' + giftPct + '%"></div></div></div>';
+  renderUpgrades();
   $('endProduct').innerHTML = productCardHTML(G.level - 1);
   wireShopButtons($('endProduct'));
   $('nextBtn').style.display = (won && !G.endless && G.level < 10) ? '' : 'none';
+  $('nextBtn').textContent = 'NEXT LEVEL ' + Math.min(10, G.level + 1) + ' ▶';
+  $('retryBtn').textContent = won ? '↻ Replay' : '▶ TRY AGAIN';
   show('endScr');
   if (won) sfx.win(); else sfx.lose();
+}
+function renderUpgrades() {
+  $('upgradeRow').innerHTML = UPGRADES.map(u => {
+    const price = upPrice(u);
+    return '<button class="upCard' + (totalCoins < price ? ' cant' : '') + '" data-up="' + u.id + '">' +
+      '<div class="upEmoji">' + u.emoji + '</div><div class="upName">' + u.name + '</div>' +
+      '<div class="upLvl">Level ' + upgrades[u.id] + '</div>' +
+      '<div class="upDesc">' + u.desc + '</div>' +
+      '<div class="upPrice">💄 ' + price + '</div></button>';
+  }).join('');
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
+    const u = UPGRADES.find(x => x.id === b.dataset.up);
+    const price = upPrice(u);
+    if (totalCoins < price) { toast('Need 💄 ' + price, '#ff5e7a'); sfx.bad(); return; }
+    totalCoins -= price; upgrades[u.id]++;
+    store.set('coins', totalCoins); store.set('upgrades', upgrades);
+    toast(u.emoji + ' ' + u.name + ' Lv' + upgrades[u.id] + '!', '#3ddc84'); sfx.great();
+    renderUpgrades();
+  });
+}
+function renderLevelPath() {
+  const cur = Math.min(unlocked, 10);
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    const boss = (i === 5 || i === 10);
+    html += (i === cur ? '▶' : i < unlocked ? '✓' : boss ? '👑' : '·') + i + (i < 10 ? ' — ' : '');
+  }
+  $('levelPath').innerHTML = 'Level ' + cur + ' &nbsp; ' + html + ' &nbsp; 👑 = Boss';
 }
 function buildLevelGrid() {
   const grid = $('levels'); grid.innerHTML = '';
   for (let i = 1; i <= 10; i++) {
     const b = document.createElement('button');
-    b.className = 'lvl' + (i > unlocked ? ' locked' : (i < unlocked ? ' done' : ''));
-    b.textContent = i > unlocked ? '🔒' : i;
+    b.className = 'lvl' + (i > unlocked ? ' locked' : (i < unlocked ? ' done' : '')) + ((i === 5 || i === 10) ? ' boss' : '');
+    b.textContent = i > unlocked ? '🔒' : ((i === 5 || i === 10) ? '👑' + i : i);
     if (i <= unlocked) b.onclick = () => startLevel(i, false);
     grid.appendChild(b);
   }
@@ -603,7 +706,7 @@ function update(dt) {
     const step = Math.min(5, Math.floor(G.bonusT / 0.55) + 1);
     if (step > G.bonusStep) {
       G.bonusStep = step; sfx.step(step);
-      burst(W / 2, H * 0.62 - step * H * 0.055, '#ffd93d', 18);
+      burst(W / 2, H * 0.62 - step * H * 0.055, ['#ffd93d', '#ff5e9c', '#4de8dd'][step % 3], 30);
       if (step >= 5) { /* top reached */ }
     }
     if (G.bonusT > 0.55 * 5 + 0.7) endGame(true, 5);
@@ -703,14 +806,16 @@ function update(dt) {
         if (navigator.vibrate) navigator.vibrate(90);
         if (G.crowd <= 0) { G.finalCrowd = 0; endGame(false); return; }
       } else { floater('Dodged!', '#7cc0ff'); }
-    } else if (e.type === 'enemy' && G.z >= e.z) {
+    } else if ((e.type === 'enemy' || e.type === 'boss') && G.z >= e.z) {
       e.done = true;
-      if (Math.abs(G.x - e.x) < 0.44) {
-        if (G.crowd > e.n) {
-          G.crowd -= e.n;
+      const reach = e.type === 'boss' ? 1.1 : 0.44;
+      if (Math.abs(G.x - e.x) < reach) {
+        const cost = Math.max(1, Math.round(e.n * Math.pow(0.8, upgrades.power)));
+        if (G.crowd > cost) {
+          G.crowd -= cost;
           const loot = Math.ceil(e.n / 2);
           G.coins += loot;
-          toast('CRUSHED! +' + loot + ' ✨', '#ffd93d');
+          toast(e.type === 'boss' ? '👑 BOSS BEATEN! +' + loot + ' ✨' : 'CRUSHED! +' + loot + ' ✨', '#ffd93d');
           burst(project(e.x, e.z).sx, H * 0.68, '#ffd93d', 30);
           G.shake = Math.min(1, G.shake + 0.4); sfx.great();
         } else {
@@ -722,7 +827,7 @@ function update(dt) {
     } else if (e.type === 'coin' && G.z >= e.z) {
       e.done = true;
       if (Math.abs(G.x - e.x) < 0.30) {
-        G.coins++;
+        G.coins += 1 + upgrades.income;
         const pr = project(e.x, e.z);
         burst(pr.sx, H * 0.68, '#ffd93d', 7); sfx.coin();
       }
@@ -738,7 +843,7 @@ function update(dt) {
 }
 
 /* ---------- drawing ---------- */
-function drawPerson(sx, sy, s, color, phase, leader) {
+function drawPerson(sx, sy, s, color, phase, leader, hairIdx) {
   const bob = Math.abs(Math.sin(G.time * 11 + phase)) * s * 0.16;
   const w = s * (leader ? 0.62 : 0.5), h = s * (leader ? 1.15 : 0.95);
   ctx.fillStyle = 'rgba(0,0,0,.25)';
@@ -765,12 +870,29 @@ function drawPerson(sx, sy, s, color, phase, leader) {
   ctx.moveTo(sx - w * 0.42, by + h * 0.40); ctx.lineTo(sx + w * 0.42, by + h * 0.40);
   ctx.lineTo(sx + w * 0.72, sy - h * 0.30 - bob); ctx.lineTo(sx - w * 0.72, sy - h * 0.30 - bob);
   ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-  // head + hair bun + blush
-  ctx.fillStyle = '#ffd9b3';
-  ctx.beginPath(); ctx.arc(sx, by - s * 0.16, s * 0.24, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#4a2432';
-  ctx.beginPath(); ctx.arc(sx, by - s * 0.34, s * 0.20, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(sx, by - s * 0.50, s * 0.11, 0, Math.PI * 2); ctx.fill();
+  // head + LONG HAIR (clearly female runners): flowing sides + swinging ponytail
+  const hairCol = HAIR[(hairIdx || 0) % HAIR.length];
+  const sway = Math.sin(G.time * 11 + phase) * s * 0.10;
+  ctx.fillStyle = hairCol;
+  ctx.beginPath();  // hair mass down both sides of the face to the shoulders
+  ctx.moveTo(sx - s * 0.27, by + h * 0.34);
+  ctx.quadraticCurveTo(sx - s * 0.34, by - s * 0.30, sx, by - s * 0.44);
+  ctx.quadraticCurveTo(sx + s * 0.34, by - s * 0.30, sx + s * 0.27, by + h * 0.34);
+  ctx.quadraticCurveTo(sx + s * 0.10, by + h * 0.16, sx, by + h * 0.20);
+  ctx.quadraticCurveTo(sx - s * 0.10, by + h * 0.16, sx - s * 0.27, by + h * 0.34);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();  // ponytail swinging behind
+  ctx.moveTo(sx + sway * 0.4, by - s * 0.40);
+  ctx.quadraticCurveTo(sx + s * 0.34 + sway, by + h * 0.05, sx + s * 0.20 + sway * 1.4, by + h * 0.52);
+  ctx.quadraticCurveTo(sx + s * 0.02, by + h * 0.10, sx - s * 0.06, by - s * 0.28);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd9b3';  // face
+  ctx.beginPath(); ctx.arc(sx, by - s * 0.16, s * 0.21, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hairCol;     // fringe
+  ctx.beginPath(); ctx.arc(sx, by - s * 0.26, s * 0.20, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  ctx.fillStyle = '#ff5e9c';   // hair bow
+  ctx.beginPath(); ctx.arc(sx + s * 0.16, by - s * 0.40, s * 0.07, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sx + s * 0.27, by - s * 0.34, s * 0.06, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(255,110,160,.75)';
   ctx.beginPath(); ctx.arc(sx - s * 0.14, by - s * 0.10, s * 0.055, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(sx + s * 0.14, by - s * 0.10, s * 0.055, 0, Math.PI * 2); ctx.fill();
@@ -823,25 +945,25 @@ function drawCrowd(screenCx, baseY, scale, centerX, bridge) {
   members.sort((a, b) => a.sy - b.sy);
   for (const it of members)
     drawPerson(it.sx, it.sy, scale * shrink * (1 + (G.juice || 0) * 0.18) * (0.72 + (it.sy - baseY) / (scale * 2.4)),
-               PALETTE[it.m.hue % PALETTE.length], it.m.phase, false);
+               PALETTE[it.m.hue % PALETTE.length], it.m.phase, false, it.m.hair);
   if (G.crowd > 0)
     drawPerson(screenCx + (layout.center - centerX) * unitPx, baseY + scale * 0.34,
-               scale * 1.06, '#ffcf3f', 0, true);
+               scale * 1.06, '#ffcf3f', 0, true, 3);
 }
 function drawGatePanel(x0, x1, z, g) {
   const a = project(x0, z), b = project(x1, z);
   const hgt = H * 0.30 * a.p + 8;
   const good = opGood(g);
-  ctx.fillStyle = good ? 'rgba(233,30,99,.42)' : 'rgba(90,90,110,.45)';
-  ctx.strokeStyle = good ? '#ff8ac2' : '#9aa0b5';
+  ctx.fillStyle = g.op === '×' ? 'rgba(0,180,170,.45)' : good ? 'rgba(233,30,99,.45)' : 'rgba(215,38,61,.45)';
+  ctx.strokeStyle = g.op === '×' ? '#4de8dd' : good ? '#ff8ac2' : '#ff5e7a';
   ctx.lineWidth = Math.max(1.5, 4 * a.p);
   ctx.beginPath(); ctx.rect(a.sx, a.sy - hgt, b.sx - a.sx, hgt); ctx.fill(); ctx.stroke();
   // posts
-  ctx.fillStyle = good ? '#d81b60' : '#555b73';
+  ctx.fillStyle = g.op === '×' ? '#00897f' : good ? '#d81b60' : '#a1122a';
   ctx.fillRect(a.sx - 3 * a.p, a.sy - hgt, 6 * a.p + 1, hgt);
   ctx.fillRect(b.sx - 3 * a.p, a.sy - hgt, 6 * a.p + 1, hgt);
   // label
-  const fs = clamp((b.sx - a.sx) * 0.34, 9, 64);
+  const fs = clamp((b.sx - a.sx) * 0.44, 10, 84);
   ctx.font = '900 ' + fs + 'px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = Math.max(2, fs * 0.14); ctx.strokeStyle = 'rgba(0,0,0,.55)';
   const tx = (a.sx + b.sx) / 2, ty = a.sy - hgt * 0.58;
@@ -1012,24 +1134,24 @@ function draw() {
       ctx.lineWidth = Math.max(2, fs * 0.16); ctx.strokeStyle = 'rgba(0,0,0,.6)';
       ctx.strokeText('-' + e.dmg, hp.sx, ballY); ctx.fillStyle = '#fff';
       ctx.fillText('-' + e.dmg, hp.sx, ballY);
-    } else if (e.type === 'enemy') {
+    } else if (e.type === 'enemy' || e.type === 'boss') {
       const p = project(e.x, e.z);
       const scale = Math.min(W, H) * 0.062 * p.p;
       const baseY = p.sy - H * 0.14 * p.p;
-      const layout = crowdLayout(Math.min(e.n, 60), e.x, null);
+      const layout = crowdLayout(Math.min(e.n, e.type === 'boss' ? 90 : 60), e.x, null);
       const mem = layout.pos.map(it => ({
         sx: p.sx + (it.x - e.x) * (W * 0.40) * p.p, sy: baseY + it.dz * scale * 0.55, m: it.m
       }));
       mem.sort((a, b) => a.sy - b.sy);
       for (const it of mem)
-        drawPerson(it.sx, it.sy, scale * 0.8, '#d7263d', it.m.phase, false);
+        drawPerson(it.sx, it.sy, scale * (e.type === 'boss' ? 1.05 : 0.8), e.type === 'boss' ? '#6a1b9a' : '#d7263d', it.m.phase, false, it.m.hair);
       const fs = clamp(scale * 1.1, 10, 44);
       ctx.font = '900 ' + fs + 'px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = Math.max(2, fs * 0.16); ctx.strokeStyle = 'rgba(0,0,0,.6)';
       const ty = baseY - scale * 2.1;
-      ctx.strokeText('⚔ ' + e.n, p.sx, ty);
+      ctx.strokeText((e.type === 'boss' ? '👑 RIVAL SALON ' : '⚔ ') + e.n, p.sx, ty);
       ctx.fillStyle = G.crowd > e.n ? '#3ddc84' : '#ff5e7a';
-      ctx.fillText('⚔ ' + e.n, p.sx, ty);
+      ctx.fillText((e.type === 'boss' ? '👑 RIVAL SALON ' : '⚔ ') + e.n, p.sx, ty);
     } else if (e.type === 'coin') {
       // beauty sparkle collectible: pink lipstick with a gold case
       const p = project(e.x, e.z);
@@ -1148,6 +1270,39 @@ function draw() {
       roundRect(bx + 2, by + 2, Math.max(0, (bw - 4) * clamp(G.z / G.finishZ, 0, 1)), 10, 5); ctx.fill();
       ctx.font = '15px Arial'; ctx.fillText('🏁', bx + bw + 14, by - 2);
     }
+    // level pill background (top-centre)
+    ctx.fillStyle = 'rgba(10,16,45,.55)';
+    roundRect(W / 2 - 118, 6, 236, 34, 17); ctx.fill();
+  }
+  // crowd-count bubble above the girls, ticking live
+  if (G.mode === 'playing' || G.mode === 'title' || G.mode === 'bonus') {
+    G.displayCrowd = G.displayCrowd === undefined ? G.crowd
+      : G.displayCrowd + Math.sign(G.crowd - G.displayCrowd) * Math.min(Math.abs(G.crowd - G.displayCrowd), Math.max(1, Math.ceil(Math.abs(G.crowd - G.displayCrowd) * 0.25)));
+    const pr = project(G.x, G.z);
+    const bubX = clamp(pr.sx, 52, W - 52), bubY = H * 0.80 - Math.min(W, H) * 0.19;
+    const txt = '' + Math.round(G.displayCrowd);
+    ctx.font = '900 30px Arial';
+    const tw = Math.max(56, ctx.measureText(txt).width + 34);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d81b60'; ctx.lineWidth = 3;
+    roundRect(bubX - tw / 2, bubY - 24, tw, 48, 24); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bubX - 9, bubY + 22); ctx.lineTo(bubX + 9, bubY + 22); ctx.lineTo(bubX, bubY + 38);
+    ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.fillStyle = '#c2185b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, bubX, bubY + 1);
+  }
+  // Level 1 tutorial: Hold to move + glove + arrows (title + first stretch)
+  if ((G.mode === 'title' || (G.mode === 'playing' && G.level === 1 && G.z < 55)) && !G.endless) {
+    const ty = H * 0.90, sway = Math.sin(G.time * 2.6) * W * 0.16;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + clamp(W * 0.055, 20, 34) + 'px Arial';
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    const msg = G.mode === 'title' ? '👆 Tap to start — hold & drag to move' : '👆 Hold to move';
+    ctx.strokeText(msg, W / 2, ty); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, ty);
+    ctx.font = clamp(W * 0.09, 34, 58) + 'px Arial';
+    ctx.fillText('🧤', W / 2 + sway, ty - H * 0.055);
+    ctx.font = '900 ' + clamp(W * 0.06, 22, 38) + 'px Arial'; ctx.fillStyle = '#ffd93d';
+    ctx.fillText('⬅', W / 2 - W * 0.24, ty - H * 0.055);
+    ctx.fillText('➡', W / 2 + W * 0.24, ty - H * 0.055);
   }
 }
 function roundRect(x, y, w, h, r) {
@@ -1163,13 +1318,15 @@ function frame(now) {
   update(dt); draw();
   requestAnimationFrame(frame);
 }
-buildLevel(1, false);           // backdrop crowd/track behind title
-G.mode = 'title'; show('titleScr');
+buildLevel(Math.min(unlocked, 10), false);   // land ON the track, Lilly visible, no menu maze
+G.mode = 'title'; show('titleScr'); renderLevelPath();
 requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 canvas.addEventListener('pointerdown', e => {
-  audio(); G.dragId = e.pointerId; G.lastPointerX = e.clientX;
+  audio();
+  if (G.mode === 'title') { startLevel(Math.min(unlocked, 10), false); return; }
+  G.dragId = e.pointerId; G.lastPointerX = e.clientX;
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', e => {
@@ -1184,6 +1341,10 @@ window.addEventListener('keydown', e => {
   G.keys[e.key] = true;
   if (e.key === 'm' || e.key === 'M') toggleMute();
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+  if (e.key === ' ' || e.key === 'Enter') {
+    if (G.mode === 'title') startLevel(Math.min(unlocked, 10), false);
+    else if (G.mode === 'ended') { if ($('nextBtn').style.display !== 'none') $('nextBtn').click(); else $('retryBtn').click(); }
+  }
   if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
 });
 window.addEventListener('keyup', e => { G.keys[e.key] = false; });
@@ -1235,15 +1396,15 @@ $('shareBtn').onclick = () => {
 $('titleProduct').innerHTML = productCardHTML(new Date().getDate());
 wireShopButtons($('titleProduct'));
 $('prizesBtn').onclick = () => { renderPrizeList(); show('prizeScr'); };
-$('prizeBackBtn').onclick = () => show('titleScr');
+$('prizeBackBtn').onclick = () => { show('titleScr'); renderLevelPath(); };
 $('levelsBtn').onclick = () => { G.mode = 'levels'; buildLevelGrid(); show('levelScr'); };
-$('backBtn').onclick = () => { G.mode = 'title'; show('titleScr'); };
+$('backBtn').onclick = () => { G.mode = 'title'; show('titleScr'); renderLevelPath(); };
 $('endlessBtn').onclick = () => { if (unlocked >= 11) startLevel(11, true); };
 $('nextBtn').onclick = () => startLevel(Math.min(10, G.level + 1), false);
 $('retryBtn').onclick = () => startLevel(G.level, G.endless);
-$('menuBtn').onclick = () => { buildLevel(1, false); G.mode = 'title'; show('titleScr'); };
+$('menuBtn').onclick = () => { buildLevel(Math.min(unlocked, 10), false); G.mode = 'title'; show('titleScr'); renderLevelPath(); };
 $('resumeBtn').onclick = () => togglePause();
-$('quitBtn').onclick = () => { buildLevel(1, false); G.mode = 'title'; show('titleScr'); $('pauseBtn').textContent = '⏸'; };
+$('quitBtn').onclick = () => { buildLevel(Math.min(unlocked, 10), false); G.mode = 'title'; show('titleScr'); renderLevelPath(); $('pauseBtn').textContent = '⏸'; };
 </script>
 </body>
 </html>
