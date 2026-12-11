@@ -38,13 +38,22 @@
   #hudBtns { position:absolute; top:10px; right:10px; z-index:6; display:flex; gap:8px; }
   .iconBtn { width:44px; height:44px; border-radius:50%; border:none; cursor:pointer; font-size:20px; color:#fff;
     background:rgba(10,16,45,.65); box-shadow:inset 0 0 0 2px rgba(255,255,255,.25); }
-  #diffRow { display:flex; gap:10px; margin-top:16px; }
-  .diffBtn { border:none; cursor:pointer; font-weight:900; font-size:16px; color:#cfe3ff;
-    background:rgba(20,30,80,.75); padding:10px 20px; border-radius:999px;
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.25); text-transform:uppercase; letter-spacing:.5px; }
-  .diffBtn.sel { background:linear-gradient(180deg,#ffe259,#ffa751); color:#5b2d00;
-    box-shadow:0 4px 0 #b96a00, inset 0 0 0 2px rgba(255,255,255,.5); }
-  .diffBtn[data-diff="hard"].sel { background:linear-gradient(180deg,#ff8a96,#ff3c50); color:#fff; box-shadow:0 4px 0 #8f1224; }
+  #diffRow { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
+  .diffBtn { border:3px solid rgba(255,255,255,.25); cursor:pointer; font-weight:900; font-size:17px; color:#cfe3ff;
+    background:rgba(20,30,80,.75); padding:13px 22px; min-height:54px; min-width:118px; border-radius:999px;
+    text-transform:uppercase; letter-spacing:.5px; opacity:.55; touch-action:manipulation;
+    transition:transform .1s, opacity .1s, background .1s; }
+  .diffBtn:active { transform:scale(.94); }
+  .diffBtn.sel { background:linear-gradient(180deg,#ffe259,#ffa751); color:#5b2d00; opacity:1;
+    border-color:#fff; transform:scale(1.14);
+    box-shadow:0 5px 0 #b96a00, 0 0 0 3px rgba(255,255,255,.85), 0 0 26px rgba(255,200,60,.9); }
+  .diffBtn.sel::before { content:'✓ '; font-weight:900; }
+  .diffBtn[data-diff="easy"].sel { background:linear-gradient(180deg,#7dffb0,#22c55e); color:#06351a;
+    box-shadow:0 5px 0 #12703c, 0 0 0 3px rgba(255,255,255,.85), 0 0 26px rgba(60,255,150,.9); }
+  .diffBtn[data-diff="hard"].sel { background:linear-gradient(180deg,#ff8a96,#ff3c50); color:#fff;
+    box-shadow:0 5px 0 #8f1224, 0 0 0 3px rgba(255,255,255,.85), 0 0 26px rgba(255,60,80,.95); }
+  #modeLabel { margin-top:14px; font-size:clamp(16px,4.5vw,21px); font-weight:900; color:#fff;
+    background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.5); border-radius:999px; padding:7px 20px; }
   #toast { position:absolute; left:50%; top:22%; transform:translate(-50%,-50%); z-index:4; pointer-events:none;
     font-size:clamp(30px,8vw,54px); font-weight:900; text-shadow:0 3px 0 rgba(0,0,0,.5); opacity:0; }
   .prizeBox { margin-top:16px; max-width:560px; background:rgba(255,255,255,.10); border:2px dashed #ff8ac2;
@@ -83,6 +92,7 @@
       <button class="diffBtn" data-diff="normal">🔥 Normal</button>
       <button class="diffBtn" data-diff="hard">💀 Hard</button>
     </div>
+    <div id="modeLabel">Mode: 🔥 NORMAL</div>
     <button class="btn" id="playBtn">▶ Play</button>
     <button class="btn alt" id="levelsBtn">Levels</button>
     <button class="btn alt" id="prizesBtn">🎁 Prizes</button>
@@ -1129,7 +1139,7 @@ function draw() {
     ctx.font = '900 ' + clamp(W * 0.045, 16, 24) + 'px Arial';
     ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.45)';
     const label = (G.endless ? 'ENDLESS · ' + Math.floor(G.z) + 'm' : 'LEVEL ' + G.level) +
-                  ' · ' + diff().label.toUpperCase();
+                  ' · ' + ({ easy: '😊', normal: '🔥', hard: '💀' })[difficulty] + ' ' + diff().label.toUpperCase();
     ctx.strokeText(label, W / 2, 12); ctx.fillStyle = '#fff'; ctx.fillText(label, W / 2, 12);
     if (!G.endless) {
       const bw = Math.min(W * 0.5, 320), bx = W / 2 - bw / 2, by = 44;
@@ -1184,16 +1194,28 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- buttons ---------- */
 function toggleMute() {
   muted = !muted; store.set('muted', muted);
-  function updateDiffUI() {
-  document.querySelectorAll('.diffBtn').forEach(b =>
-    b.classList.toggle('sel', b.dataset.diff === difficulty));
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+const DIFF_ICON = { easy: '😊', normal: '🔥', hard: '💀' };
+function updateDiffUI() {
+  document.querySelectorAll('.diffBtn').forEach(b => {
+    const on = b.dataset.diff === difficulty;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const ml = $('modeLabel');
+  if (ml) ml.textContent = 'Mode: ' + DIFF_ICON[difficulty] + ' ' + diff().label.toUpperCase();
 }
 document.querySelectorAll('.diffBtn').forEach(b => {
-  b.onclick = () => { difficulty = b.dataset.diff; store.set('difficulty', difficulty); updateDiffUI(); audio(); sfx.good(); };
+  b.addEventListener('click', () => {
+    difficulty = b.dataset.diff;
+    store.set('difficulty', difficulty);
+    updateDiffUI();
+    try { audio(); sfx.good(); } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate(20);
+  });
 });
 updateDiffUI();
-$('muteBtn').textContent = muted ? '🔇' : '🔊';
-}
 function togglePause(force) {
   if (G.mode === 'playing' || force === true && G.mode === 'playing') {
     G.mode = 'paused'; show('pauseScr'); $('pauseBtn').textContent = '▶';
